@@ -5,28 +5,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import com.example.myapplication.R
+import com.example.final_2415860.R
 
 @Composable
 fun ConditionScreen(
     petName: String,
+    appetite: String,
+    onAppetiteChange: (String) -> Unit,
+    energy: String,
+    onEnergyChange: (String) -> Unit,
+    note: String,
+    onNoteChange: (String) -> Unit,
     isSaving: Boolean,
     saveFailed: Boolean,
     onSave: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var appetite by rememberSaveable { mutableStateOf("") }
-    var energy by rememberSaveable { mutableStateOf("") }
-    var note by rememberSaveable { mutableStateOf("") }
-
     val colors = MaterialTheme.colorScheme
     val padding = dimensionResource(R.dimen.screen_padding)
     val gap = dimensionResource(R.dimen.profile_gap)
@@ -73,7 +71,7 @@ fun ConditionScreen(
 
             OutlinedTextField(
                 value = appetite,
-                onValueChange = { appetite = it },
+                onValueChange = onAppetiteChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.condition_appetite)) },
                 enabled = !isSaving,
@@ -83,7 +81,7 @@ fun ConditionScreen(
 
             OutlinedTextField(
                 value = energy,
-                onValueChange = { energy = it },
+                onValueChange = onEnergyChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.condition_energy)) },
                 enabled = !isSaving,
@@ -93,7 +91,7 @@ fun ConditionScreen(
 
             OutlinedTextField(
                 value = note,
-                onValueChange = { note = it },
+                onValueChange = onNoteChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.condition_note)) },
                 enabled = !isSaving,
@@ -120,9 +118,7 @@ fun ConditionScreen(
 
             Button(
                 onClick = { onSave(recordMemo) },
-                enabled = appetite.isNotBlank() &&
-                        energy.isNotBlank() &&
-                        !isSaving,
+                enabled = appetite.isNotBlank() && energy.isNotBlank() && !isSaving,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(dimensionResource(R.dimen.home_button_height)),

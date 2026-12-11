@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens
+package com.example.final_2415860.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,9 +16,10 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import coil.compose.AsyncImage
-import com.example.myapplication.R
-import com.example.myapplication.data.SavedCareRecord
-import com.example.myapplication.ui.theme.AppTheme
+import com.example.final_2415860.data.SavedCareRecord
+import com.example.final_2415860.ui.theme.AppTheme
+import com.example.final_2415860.R
+
 
 @Composable
 fun HomeScreen(

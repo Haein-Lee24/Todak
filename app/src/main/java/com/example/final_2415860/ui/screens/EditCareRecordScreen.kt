@@ -1,5 +1,5 @@
 
-package com.example.myapplication.ui.screens
+package com.example.final_2415860.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,8 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import com.example.myapplication.R
-import com.example.myapplication.data.SavedCareRecord
+import com.example.final_2415860.data.SavedCareRecord
+import com.example.final_2415860.R
+
 
 @Composable
 fun EditCareRecordScreen(

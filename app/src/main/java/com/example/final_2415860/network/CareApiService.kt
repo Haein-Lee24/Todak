@@ -1,4 +1,4 @@
-package com.example.myapplication.network
+package com.example.final_2415860.network
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.Serializable

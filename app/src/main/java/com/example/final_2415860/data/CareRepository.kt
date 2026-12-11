@@ -1,7 +1,7 @@
-package com.example.myapplication.data
+package com.example.final_2415860.data
 
-import com.example.myapplication.network.CareApiService
-import com.example.myapplication.network.CareItemResponse
+import com.example.final_2415860.network.CareApiService
+import com.example.final_2415860.network.CareItemResponse
 import kotlinx.coroutines.flow.Flow
 
 

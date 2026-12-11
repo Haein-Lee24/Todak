@@ -5,31 +5,33 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import com.example.myapplication.R
-import com.example.myapplication.network.CareItemResponse
+import com.example.final_2415860.R
+import com.example.final_2415860.network.CareItemResponse
 
 @Composable
 fun AddCareScreen(
+    title: String,
+    onTitleChange: (String) -> Unit,
+    category: String,
+    onCategoryChange: (String) -> Unit,
+    memo: String,
+    onMemoChange: (String) -> Unit,
+    showRecommendations: Boolean,
+    onShowRecommendationsChange: (Boolean) -> Unit,
     saving: Boolean,
     failed: Boolean,
     recommendedItems: List<CareItemResponse>,
     careLoadState: CareLoadState,
     onRetryRecommendations: () -> Unit,
-    onSave: (String, String, String) -> Unit,
+    onSave: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf("") }
-    var memo by rememberSaveable { mutableStateOf("") }
-    var showRecommendations by rememberSaveable { mutableStateOf(false) }
-
     val categories = listOf(
         "health" to R.string.category_health,
         "hygiene" to R.string.category_hygiene,
@@ -68,7 +70,7 @@ fun AddCareScreen(
             item {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it },
+                    onValueChange = onTitleChange,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.custom_care_name)) },
                     singleLine = true,
@@ -88,7 +90,7 @@ fun AddCareScreen(
                         items(categories) { (value, labelRes) ->
                             FilterChip(
                                 selected = category == value,
-                                onClick = { category = value },
+                                onClick = { onCategoryChange(value) },
                                 enabled = !saving,
                                 label = { Text(stringResource(labelRes)) },
                                 shape = MaterialTheme.shapes.small
@@ -101,7 +103,7 @@ fun AddCareScreen(
             item {
                 OutlinedTextField(
                     value = memo,
-                    onValueChange = { memo = it },
+                    onValueChange = onMemoChange,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.record_memo_label)) },
                     minLines = 3,
@@ -112,7 +114,7 @@ fun AddCareScreen(
 
             item {
                 OutlinedButton(
-                    onClick = { showRecommendations = !showRecommendations },
+                    onClick = { onShowRecommendationsChange(!showRecommendations) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !saving,
                     shape = MaterialTheme.shapes.medium
@@ -151,6 +153,7 @@ fun AddCareScreen(
                                     text = stringResource(R.string.care_load_error),
                                     color = colors.error
                                 )
+
                                 TextButton(onClick = onRetryRecommendations) {
                                     Text(stringResource(R.string.care_retry))
                                 }
@@ -175,10 +178,14 @@ fun AddCareScreen(
 
                             Card(
                                 onClick = {
-                                    title = item.title
-                                    // 서버에 새로운 카테고리가 생기면 사용자가 직접 선택
-                                    category = if (categoryRes != null) item.category else ""
-                                    showRecommendations = false
+                                    onTitleChange(item.title)
+
+                                    // 앱에 등록되지 않은 카테고리는 사용자가 직접 선택한다.
+                                    onCategoryChange(
+                                        if (categoryRes != null) item.category else ""
+                                    )
+
+                                    onShowRecommendationsChange(false)
                                 },
                                 enabled = !saving,
                                 modifier = Modifier.fillMaxWidth(),
@@ -237,7 +244,7 @@ fun AddCareScreen(
         }
 
         Button(
-            onClick = { onSave(title.trim(), category, memo.trim()) },
+            onClick = onSave,
             enabled = !saving && title.isNotBlank() && category.isNotBlank(),
             modifier = Modifier
                 .fillMaxWidth()

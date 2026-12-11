@@ -1,15 +1,17 @@
 package com.example.myapplication.ui
 
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.myapplication.data.NetworkCareRepository
-import com.example.myapplication.network.CareApi
+import com.example.final_2415860.data.CareDatabase
+import com.example.final_2415860.data.NetworkCareRepository
+import com.example.final_2415860.network.CareApi
 import com.example.myapplication.ui.screens.HomeViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import com.example.myapplication.data.CareDatabase
 
 object AppViewModelProvider {
-    private val careItemsUrl = "https://raw.githubusercontent.com/Haein-Lee24/Todak/refs/heads/master/care_items.json"
+    private val careItemsUrl =
+        "https://raw.githubusercontent.com/Haein-Lee24/Todak/refs/heads/master/care_items.json"
 
     val Factory = viewModelFactory {
         initializer {
@@ -21,9 +23,9 @@ object AppViewModelProvider {
                     apiService = CareApi.service,
                     careItemsUrl = careItemsUrl,
                     dao = database.savedCareRecordDao()
-                )
+                ),
+                savedStateHandle = createSavedStateHandle()
             )
         }
     }
 }
-

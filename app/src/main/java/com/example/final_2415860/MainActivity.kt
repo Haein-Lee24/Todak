@@ -22,15 +22,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.myapplication.data.SavedCareRecord
-import com.example.myapplication.ui.AppViewModelProvider
-import com.example.myapplication.ui.screens.AddCareScreen
-import com.example.myapplication.ui.screens.CareRecordsScreen
-import com.example.myapplication.ui.screens.ConditionScreen
-import com.example.myapplication.ui.screens.EditCareRecordScreen
-import com.example.myapplication.ui.screens.HomeScreen
-import com.example.myapplication.ui.screens.HomeViewModel
-import com.example.myapplication.ui.theme.AppTheme
+import com.example.final_2415860.data.SavedCareRecord
+import com.example.final_2415860.ui.AppViewModelProvider
+import com.example.final_2415860.ui.screens.AddCareScreen
+import com.example.final_2415860.ui.screens.CareRecordsScreen
+import com.example.final_2415860.ui.screens.ConditionScreen
+import com.example.final_2415860.ui.screens.EditCareRecordScreen
+import com.example.final_2415860.ui.screens.HomeScreen
+import com.example.final_2415860.ui.screens.HomeViewModel
+import com.example.final_2415860.ui.theme.AppTheme
+import com.example.final_2415860.R
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,7 +78,7 @@ class MainActivity : ComponentActivity() {
 
                                 recentCondition = latestCondition?.memo.orEmpty(),
                                 onStartRecord = {
-                                    homeViewModel.beginEdit()
+                                    homeViewModel.beginCondition()
                                     navController.navigate("condition_entry")
                                 },
 
@@ -91,7 +93,7 @@ class MainActivity : ComponentActivity() {
                                     navController.navigate("care_records")
                                 },
                                 onAddCare = {
-                                    homeViewModel.beginEdit()
+                                    homeViewModel.beginAddCare()
                                     navController.navigate("add_care")
                                 },
                                 onOpenCare = openRecord
@@ -100,17 +102,22 @@ class MainActivity : ComponentActivity() {
 
                         composable("add_care") { entry ->
                             AddCareScreen(
+                                title = homeViewModel.addTitle,
+                                onTitleChange = homeViewModel::changeAddTitle,
+                                category = homeViewModel.addCategory,
+                                onCategoryChange = homeViewModel::changeAddCategory,
+                                memo = homeViewModel.addMemo,
+                                onMemoChange = homeViewModel::changeAddMemo,
+                                showRecommendations = homeViewModel.showRecommendations,
+                                onShowRecommendationsChange =
+                                    homeViewModel::changeShowRecommendations,
                                 saving = homeViewModel.editBusy,
                                 failed = homeViewModel.editFailed,
                                 recommendedItems = homeViewModel.recommendedCareItems,
                                 careLoadState = homeViewModel.careLoadState,
                                 onRetryRecommendations = homeViewModel::retryCareItems,
-                                onSave = { title, category, memo ->
-                                    homeViewModel.addCustomCare(
-                                        title = title,
-                                        category = category,
-                                        memo = memo
-                                    ) {
+                                onSave = {
+                                    homeViewModel.addCustomCare {
                                         if (navController.currentBackStackEntry == entry) {
                                             navController.popBackStack()
                                         }
@@ -125,6 +132,12 @@ class MainActivity : ComponentActivity() {
 
                             ConditionScreen(
                                 petName = stringResource(R.string.pet_name),
+                                appetite = homeViewModel.conditionAppetite,
+                                onAppetiteChange = homeViewModel::changeConditionAppetite,
+                                energy = homeViewModel.conditionEnergy,
+                                onEnergyChange = homeViewModel::changeConditionEnergy,
+                                note = homeViewModel.conditionNote,
+                                onNoteChange = homeViewModel::changeConditionNote,
                                 isSaving = homeViewModel.editBusy,
                                 saveFailed = homeViewModel.editFailed,
                                 onSave = { memo ->
@@ -191,7 +204,6 @@ class MainActivity : ComponentActivity() {
                                 RecordLookup.Missing -> {
                                     Column {
                                         Text(stringResource(R.string.record_unavailable))
-
                                         TextButton(onClick = returnToPrevious) {
                                             Text(stringResource(R.string.symbol_back))
                                         }

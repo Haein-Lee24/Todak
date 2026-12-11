@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.theme
+package com.example.final_2415860.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes

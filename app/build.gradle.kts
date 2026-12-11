@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.myapplication"
+    namespace = "com.example.final_2415860"
     compileSdk {
         version = release(37)
     }

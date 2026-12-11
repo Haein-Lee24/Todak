@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens
+package com.example.final_2415860.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,7 +15,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.myapplication.R
+import com.example.final_2415860.R
+
 
 @Composable
 fun CareRecordsScreen(

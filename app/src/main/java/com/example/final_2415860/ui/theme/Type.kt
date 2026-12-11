@@ -1,10 +1,10 @@
-package com.example.myapplication.ui.theme
+package com.example.final_2415860.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import com.example.myapplication.R
+import com.example.final_2415860.R
 
 private val gothicA1 = FontFamily(
     Font(R.font.gothica1_thin, weight = FontWeight.Thin),
