@@ -1,4 +1,4 @@
-package com.example.myapplication
+package com.example.final_2415860
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
