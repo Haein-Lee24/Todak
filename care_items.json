@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "title": "짧은 산책",
+    "category": "exercise",
+    "description": "산책 후 걸음걸이와 평소와 달랐던 점을 기록해요.",
+    "frequency": "하루 한 번 · 오후"
+  },
+  {
+    "id": 2,
+    "title": "양치하기",
+    "category": "hygiene",
+    "description": "양치를 마친 뒤 반려견의 반응과 특이사항을 기록해요.",
+    "frequency": "하루 한 번 · 저녁"
+  }
+]
