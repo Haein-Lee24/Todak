@@ -31,8 +31,10 @@ import androidx.compose.material3.TextButton
 import com.example.myapplication.ui.screens.EditCareRecordScreen
 import androidx.compose.runtime.produceState
 import com.example.myapplication.data.SavedCareRecord
-import kotlinx.coroutines.flow.collect
-
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.myapplication.ui.screens.PetRegistrationScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,13 +46,23 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    val context = LocalContext.current
+                    val petPrefs = context.getSharedPreferences("pet_profile", android.content.Context.MODE_PRIVATE)
                     NavHost(
                         navController = navController,
                         startDestination = "home",
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("home") {
+                            val savedName = petPrefs.getString("name", null)
+                            val savedBirth = petPrefs.getString("birth", "").orEmpty()
+                            val savedMemo = petPrefs.getString("memo", "").orEmpty()
                             HomeScreen(
+                                petName = stringResource(R.string.pet_name),
+                                profileInfo = stringResource(R.string.pet_info),
+                                healthMemo = stringResource(R.string.pet_health_memo),
+                                photoUri = stringResource(R.string.default_pet_photo_url),
+                                onRegisterPet = { navController.navigate("pet_registration") },
                                 recentCondition = stringResource(R.string.no_condition_records),
                                 onStartRecord = {},
                                 memo = "",
@@ -106,36 +118,52 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
 
-                            is RecordLookup.Found -> {
-                            val record = homeViewModel.editDraft
-                                ?.takeIf { it.recordId == lookup.record.recordId }
-                                ?: lookup.record
+                            when (val lookup = result.value) {
+                                RecordLookup.Loading -> {
+                                    CircularProgressIndicator()
+                                }
 
-                            val returnToList: () -> Unit = {
-                                if (navController.currentBackStackEntry == entry) {
-                                    navController.navigateUp()
+                                RecordLookup.Missing -> {
+                                    Column {
+                                        Text(text = stringResource(R.string.record_unavailable))
+                                        TextButton(onClick = { navController.navigateUp() }) {
+                                            Text(text = stringResource(R.string.back_to_records))
+                                        }
+                                    }
+                                }
+
+                                is RecordLookup.Found -> {
+                                    val record = homeViewModel.editDraft
+                                        ?.takeIf { it.recordId == lookup.record.recordId }
+                                        ?: lookup.record
+
+                                    val returnToList: () -> Unit = {
+                                        if (navController.currentBackStackEntry == entry) {
+                                            navController.navigateUp()
+                                        }
+                                    }
+
+                                    EditCareRecordScreen(
+                                        record = record,
+                                        busy = homeViewModel.editBusy,
+                                        failed = homeViewModel.editFailed,
+                                        onCompletedChange = { completed ->
+                                            homeViewModel.changeCompleted(record, completed)
+                                        },
+                                        onMemoChange = { memo ->
+                                            homeViewModel.changeMemo(record, memo)
+                                        },
+                                        onSaveClick = {
+                                            homeViewModel.saveEditedRecord(record, returnToList)
+                                        },
+                                        onDeleteClick = {
+                                            homeViewModel.deleteEditedRecord(record, returnToList)
+                                        },
+                                        onBackClick = returnToList
+                                    )
                                 }
                             }
-
-                            EditCareRecordScreen(
-                                record = record,
-                                busy = homeViewModel.editBusy,
-                                failed = homeViewModel.editFailed,
-                                onCompletedChange = { completed ->
-                                    homeViewModel.changeCompleted(record, completed)
-                                },
-                                onMemoChange = { memo ->
-                                    homeViewModel.changeMemo(record, memo)
-                                },
-                                onSaveClick = {
-                                    homeViewModel.saveEditedRecord(record, returnToList)
-                                },
-                                onDeleteClick = {
-                                    homeViewModel.deleteEditedRecord(record, returnToList)
-                                },
-                                onBackClick = returnToList
-                            )
-                        }                        }
+                        }
 
                         composable(
                             route = "care_detail/{id}",
@@ -157,6 +185,20 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                        composable("pet_registration") {
+                            PetRegistrationScreen(
+                                onRegister = { name, birth, memo ->
+                                    petPrefs.edit()
+                                        .putString("name", name)
+                                        .putString("birth", birth)
+                                        .putString("memo", memo)
+                                        .apply()
+
+                                    navController.popBackStack()
+                                },
+                                onCancel = { navController.popBackStack() }
+                            )
+                        }
                     }
                 }
             }
@@ -170,19 +212,4 @@ private sealed interface RecordLookup {
     data class Found(val record: SavedCareRecord) : RecordLookup
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    AppTheme(dynamicColor =  false) {
-        Greeting("Android")
-    }
-}
 

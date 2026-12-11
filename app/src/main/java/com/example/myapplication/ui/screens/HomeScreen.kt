@@ -47,6 +47,11 @@ fun HomeScreen(
     onCareItemClick: (CareItemResponse) -> Unit,
     careLoadState: CareLoadState = CareLoadState.Success,
     onRetryCareItems: () -> Unit = {},
+    onRegisterPet: () -> Unit = {},
+    petName: String = stringResource(R.string.pet_name),
+    profileInfo: String = stringResource(R.string.pet_info),
+    healthMemo: String = stringResource(R.string.pet_health_memo),
+    photoUri: String? = null,
 ) {
     Column(
         modifier = modifier,
@@ -70,10 +75,16 @@ fun HomeScreen(
         }
 
         PetProfileCard(
-            petName = stringResource(R.string.sample_pet_name),
-            profileInfo = stringResource(R.string.sample_pet_info),
-            healthMemo = stringResource(R.string.sample_pet_health_memo)
+            petName = petName,
+            profileInfo = profileInfo,
+            healthMemo = healthMemo,
+            photoUri = photoUri
+
         )
+
+        TextButton(onClick = onRegisterPet) {
+            Text(text = stringResource(R.string.pet_add_action))
+        }
 
         ConditionSummaryCard(summary = recentCondition)
 
@@ -179,7 +190,8 @@ private fun PetProfileCard(
     petName: String,
     profileInfo: String,
     healthMemo: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    photoUri: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
 
