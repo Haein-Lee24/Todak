@@ -1,7 +1,6 @@
 package com.example.final_2415860.ui
 
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.final_2415860.data.CareDatabase
@@ -23,8 +22,7 @@ object AppViewModelProvider {
                     apiService = CareApi.service,
                     careItemsUrl = careItemsUrl,
                     dao = database.savedCareRecordDao()
-                ),
-                savedStateHandle = createSavedStateHandle()
+                )
             )
         }
     }

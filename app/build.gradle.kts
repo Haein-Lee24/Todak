@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "com.example.final_2415860"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

@@ -5,11 +5,8 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
 import com.example.final_2415860.data.CareRepository
 import com.example.final_2415860.data.SavedCareRecord
 import com.example.final_2415860.network.CareItemResponse
@@ -28,12 +25,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-@OptIn(SavedStateHandleSaveableApi::class)
 class HomeViewModel(
-    private val repository: CareRepository,
-    savedStateHandle: SavedStateHandle
+    private val repository: CareRepository
 ) : ViewModel() {
-
     var careLoadState by mutableStateOf(CareLoadState.Loading)
         private set
 
@@ -66,30 +60,26 @@ class HomeViewModel(
             initialValue = null
         )
 
-    // 돌봄 추가 화면
-    var addTitle by savedStateHandle.saveable { mutableStateOf("") }
+    var addTitle by mutableStateOf("")
         private set
 
-    var addCategory by savedStateHandle.saveable { mutableStateOf("") }
+    var addCategory by mutableStateOf("")
         private set
 
-    var addMemo by savedStateHandle.saveable { mutableStateOf("") }
+    var addMemo by mutableStateOf("")
         private set
 
-    var showRecommendations by savedStateHandle.saveable { mutableStateOf(false) }
+    var showRecommendations by mutableStateOf(false)
         private set
 
-    // 컨디션 기록 화면
-    var conditionAppetite by savedStateHandle.saveable { mutableStateOf("") }
+    var conditionAppetite by mutableStateOf("")
         private set
 
-    var conditionEnergy by savedStateHandle.saveable { mutableStateOf("") }
+    var conditionEnergy by mutableStateOf("")
         private set
 
-    var conditionNote by savedStateHandle.saveable { mutableStateOf("") }
+    var conditionNote by mutableStateOf("")
         private set
-
-    // 기존 기록 수정 및 저장 상태
     var editDraft by mutableStateOf<SavedCareRecord?>(null)
         private set
 
