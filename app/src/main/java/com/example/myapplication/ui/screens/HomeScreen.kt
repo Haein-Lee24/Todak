@@ -30,7 +30,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-
+import com.example.myapplication.network.CareItemResponse
+import androidx.compose.material3.CircularProgressIndicator
 @Composable
 fun HomeScreen(
     recentCondition: String,
@@ -42,8 +43,10 @@ fun HomeScreen(
     modifier: Modifier = Modifier ,
     selectedCategory: Int,
     onCategorySelect: (Int) -> Unit,
-    visibleCareItems: List<CareItem> = emptyList(),
-    onCareItemClick: (CareItem) -> Unit,
+    visibleCareItems: List<CareItemResponse> = emptyList(),
+    onCareItemClick: (CareItemResponse) -> Unit,
+    careLoadState: CareLoadState = CareLoadState.Success,
+    onRetryCareItems: () -> Unit = {},
 ) {
     Column(
         modifier = modifier,
@@ -93,16 +96,37 @@ fun HomeScreen(
             onCategorySelect = onCategorySelect
         )
 
-        visibleCareItems.forEach { item ->
-            Card(
-                onClick = { onCareItemClick(item) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(item.titleRes),
-                    modifier = Modifier.padding(dimensionResource(R.dimen.profile_padding)),
-                    style = MaterialTheme.typography.bodyLarge
-                )
+        when (careLoadState) {
+            CareLoadState.Loading -> {
+                CircularProgressIndicator()
+            }
+
+            CareLoadState.Error -> {
+                Text(text = stringResource(R.string.care_load_error))
+                Button(onClick = onRetryCareItems) {
+                    Text(text = stringResource(R.string.care_retry))
+                }
+            }
+
+            CareLoadState.Success -> {
+                if (visibleCareItems.isEmpty()) {
+                    Text(text = stringResource(R.string.care_empty))
+                }
+
+                visibleCareItems.forEach { item ->
+                    Card(
+                        onClick = { onCareItemClick(item) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = item.title,
+                            modifier = Modifier.padding(
+                                dimensionResource(R.dimen.profile_padding)
+                            ),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
             }
         }
     }
@@ -254,11 +278,12 @@ private fun HomeScreenPreview() {
             selectedCategory = selectedCategory,
             onCategorySelect = { selectedCategory = it },
             visibleCareItems = listOf(
-                CareItem(
-                    titleRes = R.string.sample_care_walk,
-                    categoryRes = R.string.category_exercise,
-                    descriptionRes = R.string.sample_walk_description,
-                    frequencyRes = R.string.sample_walk_frequency
+                CareItemResponse(
+                    id = 1,
+                    title = stringResource(R.string.sample_care_walk),
+                    category = "exercise",
+                    description = stringResource(R.string.sample_walk_description),
+                    frequency = stringResource(R.string.sample_walk_frequency)
                 )
             ),
             onCareItemClick = {},

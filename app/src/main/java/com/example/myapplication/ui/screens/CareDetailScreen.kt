@@ -10,12 +10,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.myapplication.R
+import com.example.myapplication.network.CareItemResponse
+import androidx.compose.material3.Button
 
 @Composable
 fun CareDetailScreen(
-    item: CareItem,
+    item: CareItemResponse,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSaving: Boolean,
+    isSaved: Boolean,
+    saveFailed: Boolean,
+    onAddClick: () -> Unit,
 ) {
     Column(
         modifier = modifier.padding(dimensionResource(R.dimen.profile_padding))
@@ -25,18 +31,24 @@ fun CareDetailScreen(
         }
 
         Text(
-            text = stringResource(item.categoryRes),
+            text = when (item.category) {
+                "health" -> stringResource(R.string.category_health)
+                "hygiene" -> stringResource(R.string.category_hygiene)
+                "exercise" -> stringResource(R.string.category_exercise)
+                "meal" -> stringResource(R.string.category_meal)
+                else -> item.category
+            },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = stringResource(item.titleRes),
+            text = item.title,
             style = MaterialTheme.typography.headlineSmall
         )
 
         Text(
-            text = stringResource(item.descriptionRes),
+            text = item.description,
             style = MaterialTheme.typography.bodyLarge
         )
 
@@ -46,8 +58,30 @@ fun CareDetailScreen(
         )
 
         Text(
-            text = stringResource(item.frequencyRes),
+            text = item.frequency,
             style = MaterialTheme.typography.bodyMedium
         )
+
+        Button(
+            onClick = onAddClick,
+            enabled = !isSaving && !isSaved
+        ) {
+            Text(
+                text = stringResource(
+                    when {
+                        isSaving -> R.string.care_saving
+                        isSaved -> R.string.care_saved
+                        else -> R.string.add_to_today_checklist
+                    }
+                )
+            )
+        }
+
+        if (saveFailed) {
+            Text(
+                text = stringResource(R.string.care_save_error),
+                color = MaterialTheme.colorScheme.error
+            )
+        }
     }
 }

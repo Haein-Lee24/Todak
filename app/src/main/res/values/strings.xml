@@ -32,4 +32,28 @@
     <string name="sample_walk_frequency">하루 한 번 · 오후</string>
     <string name="sample_brush_description">양치를 마친 뒤 반려견의 반응과 특이사항을 기록해요.</string>
     <string name="sample_brush_frequency">하루 한 번 · 저녁</string>
+
+    <string name="care_load_error">돌봄 목록을 불러오지 못했어요.</string>
+    <string name="care_retry">다시 시도</string>
+    <string name="care_empty">표시할 돌봄 항목이 없어요.</string>
+
+    <string name="add_to_today_checklist">오늘 체크리스트에 추가</string>
+    <string name="care_saving">저장 중…</string>
+    <string name="care_saved">체크리스트에 추가했어요</string>
+    <string name="care_save_error">저장하지 못했어요. 다시 눌러 주세요.</string>
+
+    <string name="records_previous_day">이전 날</string>
+    <string name="records_next_day">다음 날</string>
+    <string name="records_empty">이 날짜에 저장한 돌봄 기록이 없어요.</string>
+    <string name="record_completed">완료</string>
+    <string name="record_pending">미완료</string>
+
+    <string name="back_to_records">기록 목록으로</string>
+    <string name="record_unavailable">이 기록을 찾을 수 없어요.</string>
+
+    <string name="record_memo_label">돌봄 메모</string>
+    <string name="save_record_changes">변경 사항 저장</string>
+    <string name="delete_record">이 기록 삭제</string>
+    <string name="record_write_error">기록을 변경하지 못했어요. 다시 시도해 주세요.</string>
+
 </resources>

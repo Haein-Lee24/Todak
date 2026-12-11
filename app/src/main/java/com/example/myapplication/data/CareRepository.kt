@@ -1,0 +1,48 @@
+package com.example.myapplication.data
+
+import com.example.myapplication.network.CareApiService
+import com.example.myapplication.network.CareItemResponse
+import kotlinx.coroutines.flow.Flow
+
+
+interface CareRepository {
+    suspend fun getCareItems(): List<CareItemResponse>
+    suspend fun saveCareRecord(record: SavedCareRecord): Long
+    fun getRecordsByDate(date: String): Flow<List<SavedCareRecord>>
+    fun getRecordById(recordId: Int): Flow<SavedCareRecord?>
+    suspend fun updateCareRecord(record: SavedCareRecord)
+    suspend fun deleteCareRecord(record: SavedCareRecord)
+}
+
+class NetworkCareRepository(
+    private val apiService: CareApiService,
+    private val careItemsUrl: String,
+    private val dao: SavedCareRecordDao
+) : CareRepository {
+
+    override suspend fun saveCareRecord(record: SavedCareRecord): Long {
+        return dao.insert(record)
+    }
+
+    override fun getRecordsByDate(date: String): Flow<List<SavedCareRecord>> {
+        return dao.getRecordsByDate(date)
+    }
+
+    override suspend fun getCareItems(): List<CareItemResponse> {
+        return apiService.getCareItems(careItemsUrl)
+    }
+
+    override fun getRecordById(recordId: Int): Flow<SavedCareRecord?> {
+        return dao.getRecordById(recordId)
+    }
+
+    override suspend fun updateCareRecord(record: SavedCareRecord) {
+        dao.update(record)
+    }
+
+    override suspend fun deleteCareRecord(record: SavedCareRecord) {
+        dao.delete(record)
+    }
+
+}
+
