@@ -26,6 +26,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.example.myapplication.PetProfileStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+
 class HomeViewModel(
     private val repository: CareRepository
 ) : ViewModel()  {
@@ -52,13 +56,18 @@ class HomeViewModel(
         recordsDateFormat.format(recordsCalendar.time)
     )
 
+    private val recordPetId = MutableStateFlow(PetProfileStore.DEFAULT_PET_ID)
+
+    fun selectRecordPet(petId: String) {
+        recordPetId.value = petId
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val recordsUiState = selectedDate
-        .flatMapLatest { date ->
-            repository.getRecordsByDate(date).map { records ->
-                CareRecordsUiState(date = date, records = records)
+    val recordsUiState = combine(selectedDate, recordPetId) { date, petId ->
+        date to petId
+        }.flatMapLatest { (date, petId) ->
+            careRepository.getRecordsByDate(date.toString(), petId)
             }
-        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -80,7 +89,7 @@ class HomeViewModel(
         saveFailed = false
     }
 
-    fun addToTodayChecklist(item: CareItemResponse) {
+    fun addToTodayChecklist(item: CareItemResponse, petId: String) {
         if (isSaving) return
 
         clearSaveResult()
@@ -91,7 +100,8 @@ class HomeViewModel(
             careItemId = item.id,
             title = item.title,
             category = item.category,
-            recordDate = today
+            recordDate = today,
+            petId = petId
         )
 
         viewModelScope.launch {
@@ -183,6 +193,7 @@ class HomeViewModel(
     fun deleteEditedRecord(record: SavedCareRecord, onSuccess: () -> Unit) {
         writeRecord(onSuccess) { repository.deleteCareRecord(record) }
     }
+
 
     private fun writeRecord(
         onSuccess: () -> Unit,

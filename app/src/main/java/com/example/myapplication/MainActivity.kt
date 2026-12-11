@@ -35,6 +35,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.example.myapplication.ui.screens.PetRegistrationScreen
+import androidx.compose.runtime.getValue
+
+import java.util.UUID
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.LaunchedEffect
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,20 +63,64 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val context = LocalContext.current
                     val petPrefs = context.getSharedPreferences("pet_profile", android.content.Context.MODE_PRIVATE)
+                    val petStore = remember(petPrefs) { PetProfileStore(petPrefs) }
+                    val petViewModel: PetViewModel = viewModel(
+                        factory = PetViewModel.Factory(petStore)
+                    )
+                    val petUiState by petViewModel.uiState.collectAsState()
+
+                    val familyPets = petUiState.familyPets
+                    val selectedPetId = petUiState.selectedPetId
+
+                    LaunchedEffect(selectedPetId) {
+                        homeViewModel.selectRecordPet(selectedPetId)
+                    }
                     NavHost(
                         navController = navController,
                         startDestination = "home",
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("home") {
-                            val savedName = petPrefs.getString("name", null)
-                            val savedBirth = petPrefs.getString("birth", "").orEmpty()
-                            val savedMemo = petPrefs.getString("memo", "").orEmpty()
+                            val defaultPetName = stringResource(R.string.pet_name)
+                            val selectedPet = familyPets.find { it.id == selectedPetId }
+
+                            val petChoices = listOf(PetProfileStore.DEFAULT_PET_ID to defaultPetName) +
+                                    familyPets.map { it.id to it.name }
                             HomeScreen(
-                                petName = stringResource(R.string.pet_name),
-                                profileInfo = stringResource(R.string.pet_info),
-                                healthMemo = stringResource(R.string.pet_health_memo),
-                                photoUri = stringResource(R.string.default_pet_photo_url),
+                                petName = selectedPet?.name ?: defaultPetName,
+
+                                profileInfo = when {
+                                    selectedPet == null -> stringResource(R.string.pet_info)
+                                    selectedPet.birth.isBlank() -> stringResource(R.string.pet_profile_no_birth)
+                                    else -> stringResource(R.string.pet_profile_birth, selectedPet.birth)
+                                },
+
+                                healthMemo = when {
+                                    selectedPet == null -> stringResource(R.string.pet_health_memo)
+                                    selectedPet.memo.isBlank() -> stringResource(R.string.pet_profile_no_memo)
+                                    else -> selectedPet.memo
+                                },
+
+                                photoUri = if (selectedPet == null) {
+                                    stringResource(R.string.default_pet_photo_url)
+                                } else {
+                                    selectedPet.photoUri
+                                },
+
+                                petSelector = {
+                                    Row(
+                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        for ((id, name) in petChoices) {
+                                            FilterChip(
+                                                selected = id == selectedPetId,
+                                                onClick = { petViewModel.selectPet(id) },
+                                                label = { Text(name) }
+                                            )
+                                        }
+                                    }
+                                },
                                 onRegisterPet = { navController.navigate("pet_registration") },
                                 recentCondition = stringResource(R.string.no_condition_records),
                                 onStartRecord = {},
@@ -181,19 +240,19 @@ class MainActivity : ComponentActivity() {
                                     isSaving = homeViewModel.isSaving,
                                     isSaved = homeViewModel.savedRecordId != null,
                                     saveFailed = homeViewModel.saveFailed,
-                                    onAddClick = { homeViewModel.addToTodayChecklist(item) }
+                                    onAddClick = {
+                                        homeViewModel.addToTodayChecklist(
+                                            item = item,
+                                            petId = selectedPetId
+                                        )
+                                    },
                                 )
                             }
                         }
                         composable("pet_registration") {
                             PetRegistrationScreen(
                                 onRegister = { name, birth, memo ->
-                                    petPrefs.edit()
-                                        .putString("name", name)
-                                        .putString("birth", birth)
-                                        .putString("memo", memo)
-                                        .apply()
-
+                                    petViewModel.registerPet(name, birth, memo, photoUri = null)
                                     navController.popBackStack()
                                 },
                                 onCancel = { navController.popBackStack() }

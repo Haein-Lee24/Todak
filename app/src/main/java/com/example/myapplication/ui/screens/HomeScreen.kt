@@ -52,6 +52,7 @@ fun HomeScreen(
     profileInfo: String = stringResource(R.string.pet_info),
     healthMemo: String = stringResource(R.string.pet_health_memo),
     photoUri: String? = null,
+    petSelector: @Composable () -> Unit = {},
 ) {
     Column(
         modifier = modifier,
@@ -73,6 +74,8 @@ fun HomeScreen(
                 Text(text = stringResource(R.string.view_all_records))
             }
         }
+
+        petSelector()
 
         PetProfileCard(
             petName = petName,

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 interface CareRepository {
     suspend fun getCareItems(): List<CareItemResponse>
     suspend fun saveCareRecord(record: SavedCareRecord): Long
-    fun getRecordsByDate(date: String): Flow<List<SavedCareRecord>>
+    fun getRecordsByDate(date: String, petId: String): Flow<List<SavedCareRecord>>
     fun getRecordById(recordId: Int): Flow<SavedCareRecord?>
     suspend fun updateCareRecord(record: SavedCareRecord)
     suspend fun deleteCareRecord(record: SavedCareRecord)
@@ -24,8 +24,11 @@ class NetworkCareRepository(
         return dao.insert(record)
     }
 
-    override fun getRecordsByDate(date: String): Flow<List<SavedCareRecord>> {
-        return dao.getRecordsByDate(date)
+    override fun getRecordsByDate(
+        date: String,
+        petId: String
+    ): Flow<List<SavedCareRecord>> {
+        return dao.getRecordsByDate(date, petId)
     }
 
     override suspend fun getCareItems(): List<CareItemResponse> {

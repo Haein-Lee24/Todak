@@ -12,13 +12,19 @@ interface SavedCareRecordDao {
 
     @Insert
     suspend fun insert(record: SavedCareRecord): Long
+/*날자와 반려동물 함께 조회*/
 
-    @Query("""
-        SELECT * FROM care_records
-        WHERE recordDate = :date
-        ORDER BY recordId DESC
-    """)
-    fun getRecordsByDate(date: String): Flow<List<SavedCareRecord>>
+    @Query(
+        """
+    SELECT * FROM care_records
+    WHERE recordDate = :date AND petId = :petId
+    ORDER BY recordId DESC
+    """
+    )
+    fun getRecordsByDate(
+        date: String,
+        petId: String
+    ): Flow<List<SavedCareRecord>>
 
     @Update
     suspend fun update(record: SavedCareRecord)
