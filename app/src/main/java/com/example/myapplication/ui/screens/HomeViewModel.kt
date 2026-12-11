@@ -144,6 +144,9 @@ class HomeViewModel(
     }
     private var careItems by mutableStateOf(emptyList<CareItemResponse>())
 
+    val recommendedCareItems: List<CareItemResponse>
+        get() = careItems
+
     val visibleCareItems: List<CareItemResponse>
         get() = when (selectedCategory) {
             R.string.category_health -> careItems.filter { it.category == "health" }

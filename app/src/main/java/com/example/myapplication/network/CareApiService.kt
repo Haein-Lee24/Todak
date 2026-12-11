@@ -14,7 +14,8 @@ data class CareItemResponse(
     val title: String,
     val category: String,
     val description: String,
-    val frequency: String
+    val frequency: String,
+    val imageUrl: String
 )
 
 interface CareApiService {

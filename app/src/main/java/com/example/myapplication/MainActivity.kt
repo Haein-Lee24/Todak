@@ -102,6 +102,9 @@ class MainActivity : ComponentActivity() {
                             AddCareScreen(
                                 saving = homeViewModel.editBusy,
                                 failed = homeViewModel.editFailed,
+                                recommendedItems = homeViewModel.recommendedCareItems,
+                                careLoadState = homeViewModel.careLoadState,
+                                onRetryRecommendations = homeViewModel::retryCareItems,
                                 onSave = { title, category, memo ->
                                     homeViewModel.addCustomCare(
                                         title = title,

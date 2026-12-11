@@ -1,22 +1,26 @@
 package com.example.myapplication.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.myapplication.R
+import com.example.myapplication.network.CareItemResponse
 
 @Composable
 fun AddCareScreen(
     saving: Boolean,
     failed: Boolean,
+    recommendedItems: List<CareItemResponse>,
+    careLoadState: CareLoadState,
+    onRetryRecommendations: () -> Unit,
     onSave: (String, String, String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -24,6 +28,7 @@ fun AddCareScreen(
     var title by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
     var memo by rememberSaveable { mutableStateOf("") }
+    var showRecommendations by rememberSaveable { mutableStateOf(false) }
 
     val categories = listOf(
         "health" to R.string.category_health,
@@ -31,7 +36,10 @@ fun AddCareScreen(
         "exercise" to R.string.category_exercise,
         "meal" to R.string.category_meal
     )
+
     val gap = dimensionResource(R.dimen.profile_gap)
+    val smallGap = dimensionResource(R.dimen.category_gap)
+    val colors = MaterialTheme.colorScheme
 
     Column(
         modifier = modifier
@@ -43,69 +51,193 @@ fun AddCareScreen(
             Text(stringResource(R.string.back_to_home))
         }
 
-        Column(
+        LazyColumn(
             modifier = Modifier
-                .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .weight(1f),
+            contentPadding = PaddingValues(bottom = gap),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
-            Text(
-                text = stringResource(R.string.custom_care_add),
-                style = MaterialTheme.typography.headlineMedium
-            )
-
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.custom_care_name)) },
-                singleLine = true,
-                enabled = !saving,
-                shape = MaterialTheme.shapes.small
-            )
-
-            Text(
-                text = stringResource(R.string.custom_care_category),
-                style = MaterialTheme.typography.titleSmall
-            )
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(
-                    dimensionResource(R.dimen.category_gap)
+            item {
+                Text(
+                    text = stringResource(R.string.custom_care_add),
+                    style = MaterialTheme.typography.headlineMedium
                 )
-            ) {
-                items(categories) { (value, labelRes) ->
-                    FilterChip(
-                        selected = category == value,
-                        onClick = { category = value },
-                        enabled = !saving,
-                        label = { Text(stringResource(labelRes)) },
-                        shape = MaterialTheme.shapes.small
+            }
+
+            item {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.custom_care_name)) },
+                    singleLine = true,
+                    enabled = !saving,
+                    shape = MaterialTheme.shapes.small
+                )
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(smallGap)) {
+                    Text(
+                        text = stringResource(R.string.custom_care_category),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(smallGap)) {
+                        items(categories) { (value, labelRes) ->
+                            FilterChip(
+                                selected = category == value,
+                                onClick = { category = value },
+                                enabled = !saving,
+                                label = { Text(stringResource(labelRes)) },
+                                shape = MaterialTheme.shapes.small
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                OutlinedTextField(
+                    value = memo,
+                    onValueChange = { memo = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.record_memo_label)) },
+                    minLines = 3,
+                    enabled = !saving,
+                    shape = MaterialTheme.shapes.small
+                )
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = { showRecommendations = !showRecommendations },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !saving,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text(
+                        stringResource(
+                            if (showRecommendations) {
+                                R.string.care_recommendations_close
+                            } else {
+                                R.string.care_recommendations_open
+                            }
+                        )
                     )
                 }
             }
 
-            OutlinedTextField(
-                value = memo,
-                onValueChange = { memo = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.record_memo_label)) },
-                minLines = 3,
-                enabled = !saving,
-                shape = MaterialTheme.shapes.small
-            )
+            if (showRecommendations) {
+                when (careLoadState) {
+                    CareLoadState.Loading -> {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
+                    }
+
+                    CareLoadState.Error -> {
+                        item {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(smallGap)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.care_load_error),
+                                    color = colors.error
+                                )
+                                TextButton(onClick = onRetryRecommendations) {
+                                    Text(stringResource(R.string.care_retry))
+                                }
+                            }
+                        }
+                    }
+
+                    CareLoadState.Success -> {
+                        if (recommendedItems.isEmpty()) {
+                            item {
+                                Text(stringResource(R.string.care_recommendations_empty))
+                            }
+                        }
+
+                        items(
+                            items = recommendedItems,
+                            key = { item -> item.id }
+                        ) { item ->
+                            val categoryRes = categories
+                                .firstOrNull { it.first == item.category }
+                                ?.second
+
+                            Card(
+                                onClick = {
+                                    title = item.title
+                                    // 서버에 새로운 카테고리가 생기면 사용자가 직접 선택
+                                    category = if (categoryRes != null) item.category else ""
+                                    showRecommendations = false
+                                },
+                                enabled = !saving,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.large,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = colors.surfaceContainer
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(
+                                        dimensionResource(R.dimen.profile_padding)
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(smallGap)
+                                ) {
+                                    if (categoryRes != null) {
+                                        Text(
+                                            text = stringResource(categoryRes),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = colors.primary
+                                        )
+                                    }
+
+                                    Text(
+                                        text = item.title,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+
+                                    if (item.description.isNotBlank()) {
+                                        Text(
+                                            text = item.description,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = colors.onSurfaceVariant
+                                        )
+                                    }
+
+                                    if (item.frequency.isNotBlank()) {
+                                        Text(
+                                            text = item.frequency,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = colors.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         if (failed) {
             Text(
                 text = stringResource(R.string.record_write_error),
-                color = MaterialTheme.colorScheme.error
+                color = colors.error
             )
         }
 
         Button(
-            onClick = { onSave(title, category, memo) },
+            onClick = { onSave(title.trim(), category, memo.trim()) },
             enabled = !saving && title.isNotBlank() && category.isNotBlank(),
             modifier = Modifier
                 .fillMaxWidth()
