@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.example.myapplication.PetProfileStore
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 
 class HomeViewModel(
@@ -65,14 +64,15 @@ class HomeViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val recordsUiState = combine(selectedDate, recordPetId) { date, petId ->
         date to petId
-        }.flatMapLatest { (date, petId) ->
-            careRepository.getRecordsByDate(date.toString(), petId)
-            }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = CareRecordsUiState(selectedDate.value, emptyList())
-        )
+    }.flatMapLatest { (date, petId) ->
+        repository.getRecordsByDate(date, petId).map { records ->
+            CareRecordsUiState(date = date, records = records)
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = CareRecordsUiState(selectedDate.value, emptyList())
+    )
 
     fun moveRecordDate(days: Int) {
         recordsCalendar.add(Calendar.DAY_OF_MONTH, days)

@@ -11,8 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.myapplication.ui.screens.HomeScreen
 import com.example.myapplication.ui.theme.AppTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.material3.Text
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.ui.screens.HomeViewModel
@@ -33,21 +31,14 @@ import androidx.compose.runtime.produceState
 import com.example.myapplication.data.SavedCareRecord
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.example.myapplication.ui.screens.PetRegistrationScreen
 import androidx.compose.runtime.getValue
 
-import java.util.UUID
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.LaunchedEffect
 
 class MainActivity : ComponentActivity() {

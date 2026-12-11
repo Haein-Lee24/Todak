@@ -71,6 +71,13 @@
 
     <string name="pet_add_action">+ 새 가족 등록</string>
 
-
+    <string name="condition_entry_title">%1$s의 오늘 컨디션</string>
+    <string name="condition_appetite">식욕</string>
+    <string name="condition_energy">활력</string>
+    <string name="condition_lower">평소보다 낮음</string>
+    <string name="condition_usual">평소와 비슷함</string>
+    <string name="condition_higher">평소보다 높음</string>
+    <string name="condition_note">특이사항 (선택)</string>
+    <string name="condition_back">돌아가기</string>
 
 </resources>
