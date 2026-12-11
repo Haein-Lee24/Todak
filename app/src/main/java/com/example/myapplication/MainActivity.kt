@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.myapplication.ui.screens.HomeScreen
 import com.example.myapplication.ui.theme.AppTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.material3.Text
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.ui.screens.HomeViewModel
@@ -30,17 +32,7 @@ import com.example.myapplication.ui.screens.EditCareRecordScreen
 import androidx.compose.runtime.produceState
 import com.example.myapplication.data.SavedCareRecord
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.getValue
-
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.LaunchedEffect
-
+import com.example.myapplication.ui.screens.ConditionScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,69 +44,25 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    val context = LocalContext.current
-                    val petPrefs = context.getSharedPreferences("pet_profile", android.content.Context.MODE_PRIVATE)
-                    val petStore = remember(petPrefs) { PetProfileStore(petPrefs) }
-                    val petViewModel: PetViewModel = viewModel(
-                        factory = PetViewModel.Factory(petStore)
-                    )
-                    val petUiState by petViewModel.uiState.collectAsState()
-
-                    val familyPets = petUiState.familyPets
-                    val selectedPetId = petUiState.selectedPetId
-
-                    LaunchedEffect(selectedPetId) {
-                        homeViewModel.selectRecordPet(selectedPetId)
-                    }
                     NavHost(
                         navController = navController,
                         startDestination = "home",
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("home") {
-                            val defaultPetName = stringResource(R.string.pet_name)
-                            val selectedPet = familyPets.find { it.id == selectedPetId }
+                            val latestCondition = homeViewModel.latestCondition.collectAsState().value
 
-                            val petChoices = listOf(PetProfileStore.DEFAULT_PET_ID to defaultPetName) +
-                                    familyPets.map { it.id to it.name }
                             HomeScreen(
-                                petName = selectedPet?.name ?: defaultPetName,
-
-                                profileInfo = when {
-                                    selectedPet == null -> stringResource(R.string.pet_info)
-                                    selectedPet.birth.isBlank() -> stringResource(R.string.pet_profile_no_birth)
-                                    else -> stringResource(R.string.pet_profile_birth, selectedPet.birth)
+                                petName = stringResource(R.string.pet_name),
+                                profileInfo = stringResource(R.string.pet_info),
+                                healthMemo = stringResource(R.string.pet_health_memo),
+                                photoUri = stringResource(R.string.default_pet_photo_url),
+                                recentCondition = latestCondition?.memo
+                                    ?: stringResource(R.string.no_condition_records),
+                                onStartRecord = {
+                                    homeViewModel.beginEdit()
+                                    navController.navigate("condition_entry")
                                 },
-
-                                healthMemo = when {
-                                    selectedPet == null -> stringResource(R.string.pet_health_memo)
-                                    selectedPet.memo.isBlank() -> stringResource(R.string.pet_profile_no_memo)
-                                    else -> selectedPet.memo
-                                },
-
-                                photoUri = if (selectedPet == null) {
-                                    stringResource(R.string.default_pet_photo_url)
-                                } else {
-                                    selectedPet.photoUri
-                                },
-
-                                petSelector = {
-                                    Row(
-                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        for ((id, name) in petChoices) {
-                                            FilterChip(
-                                                selected = id == selectedPetId,
-                                                onClick = { petViewModel.selectPet(id) },
-                                                label = { Text(name) }
-                                            )
-                                        }
-                                    }
-                                },
-                                onRegisterPet = { navController.navigate("pet_registration") },
-                                recentCondition = stringResource(R.string.no_condition_records),
-                                onStartRecord = {},
                                 memo = "",
                                 isMemoConfirmed = false,
                                 onConfirmMemo = {},
@@ -131,6 +79,22 @@ class MainActivity : ComponentActivity() {
                                 },
                                 careLoadState = homeViewModel.careLoadState,
                                 onRetryCareItems = homeViewModel::retryCareItems,
+                            )
+                        }
+
+                        composable("condition_entry") {
+                            val title = stringResource(R.string.condition_record_title)
+
+                            ConditionScreen(
+                                petName = stringResource(R.string.pet_name),
+                                isSaving = homeViewModel.editBusy,
+                                saveFailed = homeViewModel.editFailed,
+                                onSave = { memo ->
+                                    homeViewModel.saveCondition(title, memo) {
+                                        navController.popBackStack()
+                                    }
+                                },
+                                onBack = { navController.popBackStack() }
                             )
                         }
 
@@ -231,23 +195,9 @@ class MainActivity : ComponentActivity() {
                                     isSaving = homeViewModel.isSaving,
                                     isSaved = homeViewModel.savedRecordId != null,
                                     saveFailed = homeViewModel.saveFailed,
-                                    onAddClick = {
-                                        homeViewModel.addToTodayChecklist(
-                                            item = item,
-                                            petId = selectedPetId
-                                        )
-                                    },
+                                    onAddClick = { homeViewModel.addToTodayChecklist(item) }
                                 )
                             }
-                        }
-                        composable("pet_registration") {
-                            PetRegistrationScreen(
-                                onRegister = { name, birth, memo ->
-                                    petViewModel.registerPet(name, birth, memo, photoUri = null)
-                                    navController.popBackStack()
-                                },
-                                onCancel = { navController.popBackStack() }
-                            )
                         }
                     }
                 }

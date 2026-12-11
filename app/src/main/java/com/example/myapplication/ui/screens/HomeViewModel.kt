@@ -26,9 +26,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import com.example.myapplication.PetProfileStore
-import kotlinx.coroutines.flow.combine
-
 class HomeViewModel(
     private val repository: CareRepository
 ) : ViewModel()  {
@@ -55,24 +52,25 @@ class HomeViewModel(
         recordsDateFormat.format(recordsCalendar.time)
     )
 
-    private val recordPetId = MutableStateFlow(PetProfileStore.DEFAULT_PET_ID)
-
-    fun selectRecordPet(petId: String) {
-        recordPetId.value = petId
-    }
-
     @OptIn(ExperimentalCoroutinesApi::class)
-    val recordsUiState = combine(selectedDate, recordPetId) { date, petId ->
-        date to petId
-    }.flatMapLatest { (date, petId) ->
-        repository.getRecordsByDate(date, petId).map { records ->
-            CareRecordsUiState(date = date, records = records)
+    val recordsUiState = selectedDate
+        .flatMapLatest { date ->
+            repository.getRecordsByDate(date).map { records ->
+                CareRecordsUiState(date = date, records = records)
+            }
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = CareRecordsUiState(selectedDate.value, emptyList())
-    )
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = CareRecordsUiState(selectedDate.value, emptyList())
+        )
+
+    val latestCondition = repository.getLatestCondition()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = null
+        )
 
     fun moveRecordDate(days: Int) {
         recordsCalendar.add(Calendar.DAY_OF_MONTH, days)
@@ -89,7 +87,7 @@ class HomeViewModel(
         saveFailed = false
     }
 
-    fun addToTodayChecklist(item: CareItemResponse, petId: String) {
+    fun addToTodayChecklist(item: CareItemResponse) {
         if (isSaving) return
 
         clearSaveResult()
@@ -100,8 +98,7 @@ class HomeViewModel(
             careItemId = item.id,
             title = item.title,
             category = item.category,
-            recordDate = today,
-            petId = petId
+            recordDate = today
         )
 
         viewModelScope.launch {
@@ -186,6 +183,21 @@ class HomeViewModel(
         editDraft = record.copy(memo = memo)
     }
 
+    fun saveCondition(title: String, memo: String, onSuccess: () -> Unit) {
+        val record = SavedCareRecord(
+            careItemId = -1,
+            title = title,
+            category = "condition",
+            recordDate = recordsDateFormat.format(Date()),
+            isCompleted = true,
+            memo = memo
+        )
+
+        writeRecord(onSuccess) {
+            repository.saveCareRecord(record)
+        }
+    }
+
     fun saveEditedRecord(record: SavedCareRecord, onSuccess: () -> Unit) {
         writeRecord(onSuccess) { repository.updateCareRecord(record) }
     }
@@ -193,7 +205,6 @@ class HomeViewModel(
     fun deleteEditedRecord(record: SavedCareRecord, onSuccess: () -> Unit) {
         writeRecord(onSuccess) { repository.deleteCareRecord(record) }
     }
-
 
     private fun writeRecord(
         onSuccess: () -> Unit,

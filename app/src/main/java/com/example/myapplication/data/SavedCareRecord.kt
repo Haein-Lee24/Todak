@@ -2,7 +2,6 @@ package com.example.myapplication.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.ColumnInfo
 
 @Entity(tableName = "care_records")
 data class SavedCareRecord(
@@ -13,7 +12,5 @@ data class SavedCareRecord(
     val category: String,
     val recordDate: String,
     val isCompleted: Boolean = false,
-    val memo: String = "",
-    @ColumnInfo(defaultValue = "'default_pet'")
-    val petId: String = "default_pet"
+    val memo: String = ""
 )

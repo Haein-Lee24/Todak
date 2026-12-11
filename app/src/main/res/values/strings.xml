@@ -67,17 +67,21 @@
     <string name="pet_profile_no_birth">생년월일 미등록</string>
     <string name="pet_profile_no_memo">등록된 건강 메모가 없어요.</string>
 
-    <string name="default_pet_photo_url" translatable="false">https://github.com/Haein-Lee24/Todak/blob/master/app/src/main/res/images/IMG_1445.JPG</string>
+    <string name="default_pet_photo_url" translatable="false">https://raw.githubusercontent.com/Haein-Lee24/Todak/79d076d5df0d50b5bc032f59ac28ed52e046b61d/app/src/main/res/images/IMG_1445.JPG</string>
 
     <string name="pet_add_action">+ 새 가족 등록</string>
 
     <string name="condition_entry_title">%1$s의 오늘 컨디션</string>
+    <string name="condition_back">돌아가기</string>
+
     <string name="condition_appetite">식욕</string>
     <string name="condition_energy">활력</string>
-    <string name="condition_lower">평소보다 낮음</string>
-    <string name="condition_usual">평소와 비슷함</string>
-    <string name="condition_higher">평소보다 높음</string>
     <string name="condition_note">특이사항 (선택)</string>
-    <string name="condition_back">돌아가기</string>
+
+    <string name="condition_record_title">일일 컨디션</string>
+    <string name="condition_record_save">컨디션 저장</string>
+    <string name="condition_record_save_error">저장하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="condition_record_summary">식욕: %1$s\n활력: %2$s</string>
+    <string name="condition_record_note_line">특이사항: %1$s</string>
 
 </resources>

@@ -47,12 +47,10 @@ fun HomeScreen(
     onCareItemClick: (CareItemResponse) -> Unit,
     careLoadState: CareLoadState = CareLoadState.Success,
     onRetryCareItems: () -> Unit = {},
-    onRegisterPet: () -> Unit = {},
     petName: String = stringResource(R.string.pet_name),
     profileInfo: String = stringResource(R.string.pet_info),
     healthMemo: String = stringResource(R.string.pet_health_memo),
     photoUri: String? = null,
-    petSelector: @Composable () -> Unit = {},
 ) {
     Column(
         modifier = modifier,
@@ -70,12 +68,7 @@ fun HomeScreen(
                 style = MaterialTheme.typography.headlineSmall
             )
 
-            TextButton(onClick = onViewRecords) {
-                Text(text = stringResource(R.string.view_all_records))
-            }
         }
-
-        petSelector()
 
         PetProfileCard(
             petName = petName,
@@ -85,9 +78,6 @@ fun HomeScreen(
 
         )
 
-        TextButton(onClick = onRegisterPet) {
-            Text(text = stringResource(R.string.pet_add_action))
-        }
 
         ConditionSummaryCard(summary = recentCondition)
 
