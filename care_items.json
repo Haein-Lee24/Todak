@@ -1,16 +1,114 @@
 [
   {
     "id": 1,
-    "title": "짧은 산책",
-    "category": "exercise",
-    "description": "산책 후 걸음걸이와 평소와 달랐던 점을 기록해요.",
-    "frequency": "하루 한 번 · 오후"
+    "title": "6개월마다 건강검진",
+    "category": "health",
+    "description": "노견은 건강 상태가 빠르게 바뀔 수 있어요. 반년에 한 번 병원에서 혈액검사와 함께 전체 검진을 받아요.",
+    "frequency": "6개월에 한 번",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/health.jpg"
   },
   {
     "id": 2,
+    "title": "체중 재기",
+    "category": "health",
+    "description": "체중 변화는 질병의 초기 신호일 수 있어요. 늘 같은 저울로 재고 기록해 두세요.",
+    "frequency": "한 달에 한 번",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/health.jpg"
+  },
+  {
+    "id": 3,
+    "title": "물 마신 양 확인",
+    "category": "health",
+    "description": "물을 평소보다 눈에 띄게 많이 마시거나 소변이 늘면 병원에 알려야 해요. 물그릇을 채울 때 남은 양을 함께 봐요.",
+    "frequency": "매일",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/health.jpg"
+  },
+  {
+    "id": 4,
     "title": "양치하기",
     "category": "hygiene",
-    "description": "양치를 마친 뒤 반려견의 반응과 특이사항을 기록해요.",
-    "frequency": "하루 한 번 · 저녁"
+    "description": "치아 질환은 노견에게 흔하고 통증을 숨기기 쉬워요. 반려견용 칫솔과 치약으로 매일 닦아 주세요.",
+    "frequency": "하루 한 번 · 저녁",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/hygiene.jpg"
+  },
+  {
+    "id": 5,
+    "title": "발톱 정리",
+    "category": "hygiene",
+    "description": "발톱이 길면 걸음이 어색해지고 미끄러지기 쉬워 관절에 부담이 가요. 바닥에 닿는 소리가 나면 잘라 줄 때예요.",
+    "frequency": "2~4주에 한 번",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/hygiene.jpg"
+  },
+  {
+    "id": 6,
+    "title": "배변 훈련 루틴",
+    "category": "hygiene",
+    "description": "새끼 강아지는 아침에 일어났을 때, 밥 먹은 뒤, 낮잠 뒤, 놀고 난 뒤에 배변 장소로 데려가 주면 금방 익혀요.",
+    "frequency": "하루 여러 번",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/hygiene.jpg"
+  },
+  {
+    "id": 7,
+    "title": "짧은 산책 나눠 하기",
+    "category": "exercise",
+    "description": "관절이 약한 아이는 한 번에 오래 걷기보다 짧게 여러 번 걷는 편이 덜 무리가 가요. 산책 후 절뚝이는지 살펴보세요.",
+    "frequency": "하루 2~3번 · 10~15분",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/exercise.jpg"
+  },
+  {
+    "id": 8,
+    "title": "미끄럼 방지 매트 점검",
+    "category": "exercise",
+    "description": "미끄러운 바닥은 걸을 때마다 고관절과 무릎에 부담을 줘요. 자주 다니는 길에 깔린 매트가 밀리지 않았는지 확인해요.",
+    "frequency": "주 1회",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/exercise.jpg"
+  },
+  {
+    "id": 9,
+    "title": "사회화 놀이",
+    "category": "exercise",
+    "description": "생후 2~4개월은 사회화에 중요한 시기예요. 예방접종 상황에 맞춰 새로운 사람, 소리, 장소를 조금씩 경험하게 해 주세요.",
+    "frequency": "매일 짧게",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/exercise.jpg"
+  },
+  {
+    "id": 10,
+    "title": "관절 영양제 급여",
+    "category": "meal",
+    "description": "오메가-3(EPA·DHA) 같은 성분은 관절 건강에 도움이 될 수 있어요. 종류와 양은 수의사와 상의해서 정해요.",
+    "frequency": "하루 한 번 · 식후",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/meal.jpg"
+  },
+  {
+    "id": 11,
+    "title": "저지방 식단 지키기",
+    "category": "meal",
+    "description": "기름진 음식은 췌장염의 흔한 원인이에요. 사람 음식이나 기름진 간식은 주지 않고 정해진 사료만 급여해요.",
+    "frequency": "매 끼니",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/meal.jpg"
+  },
+  {
+    "id": 12,
+    "title": "소량씩 나눠 급여",
+    "category": "meal",
+    "description": "췌장염 회복 중에는 한 번에 많이 먹이기보다 소화가 잘되는 저지방 식사를 하루 3~4번 나눠 주는 게 좋아요. 수의사 지시를 따라요.",
+    "frequency": "하루 3~4번",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/meal.jpg"
+  },
+  {
+    "id": 13,
+    "title": "규칙적인 퍼피 식사",
+    "category": "meal",
+    "description": "생후 6개월까지는 하루 3~4끼, 이후에는 2~3끼로 줄여요. 매일 같은 시간, 같은 장소에서 먹이면 생활 리듬이 잡혀요.",
+    "frequency": "하루 3~4번",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/meal.jpg"
+  },
+  {
+    "id": 14,
+    "title": "예방접종 일정 확인",
+    "category": "health",
+    "description": "새끼 강아지는 생후 6~16주 사이에 여러 차례 예방접종을 받아요. 다음 접종 날짜를 확인하고 미리 예약해요.",
+    "frequency": "접종 일정에 맞춰",
+    "imageUrl": "https://raw.githubusercontent.com/Haein-Lee24/Todak/master/images/health.jpg"
   }
 ]
