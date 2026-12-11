@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">todak</string>
+    <string name="start_daily_record">오늘 기록하기</string>
+    <string name="family_memo_title">가족 메모</string>
+    <string name="family_memo_empty">아직 가족 메모가 없어요</string>
+    <string name="confirm_memo">확인했어요</string>
+    <string name="memo_confirmed">확인 완료</string>
+
+    <string name="no_condition_records">아직 기록이 없어요</string>
+    <string name="sample_pet_name">콩이</string>
+    <string name="sample_pet_info">말티즈 · 여아</string>
+    <string name="sample_pet_health_memo">슬개골 주의</string>
+    <string name="home_title">토닥</string>
+    <string name="view_all_records">날짜별 기록</string>
+    <string name="preview_recent_condition">12월 2일 · 식욕 보통 · 활력 낮음</string>
+    <string name="preview_family_memo">저녁 산책 부탁해요</string>
+
+    <string name="today_care_title">오늘의 돌봄</string>
+    <string name="category_all">전체</string>
+    <string name="category_health">건강</string>
+    <string name="category_hygiene">위생</string>
+    <string name="category_exercise">운동</string>
+    <string name="category_meal">식사</string>
+
+    <string name="sample_care_walk">짧은 산책</string>
+    <string name="sample_care_brush_teeth">양치하기</string>
+
+    <string name="back_to_home">뒤로 가기</string>
+
+    <string name="care_frequency_label">권장 빈도</string>
+    <string name="sample_walk_description">산책 후 걸음걸이와 평소와 달랐던 점을 기록해요.</string>
+    <string name="sample_walk_frequency">하루 한 번 · 오후</string>
+    <string name="sample_brush_description">양치를 마친 뒤 반려견의 반응과 특이사항을 기록해요.</string>
+    <string name="sample_brush_frequency">하루 한 번 · 저녁</string>
+</resources>

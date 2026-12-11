@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="profile_padding">16dp</dimen>
+    <dimen name="profile_gap">12dp</dimen>
+    <dimen name="profile_avatar_size">64dp</dimen>
+    <dimen name="category_gap">8dp</dimen>
+</resources>
