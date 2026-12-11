@@ -13,6 +13,9 @@ interface CareRepository {
     suspend fun updateCareRecord(record: SavedCareRecord)
     suspend fun deleteCareRecord(record: SavedCareRecord)
     fun getLatestCondition(): Flow<SavedCareRecord?>
+
+    fun getDailyCareItems(date: String): Flow<List<SavedCareRecord>>
+    suspend fun savePersonalMemo(record: SavedCareRecord)
 }
 
 class NetworkCareRepository(
@@ -49,5 +52,12 @@ class NetworkCareRepository(
         return dao.getLatestCondition()
     }
 
+    override fun getDailyCareItems(date: String): Flow<List<SavedCareRecord>> {
+        return dao.getDailyCareItems(date)
+    }
+
+    override suspend fun savePersonalMemo(record: SavedCareRecord) {
+        dao.savePersonalMemo(record)
+    }
 }
 

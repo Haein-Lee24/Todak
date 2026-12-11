@@ -26,11 +26,11 @@ val AppTypography = Typography(
     displaySmall = baseline.displaySmall.copy(fontFamily = gothicA1),
 
     headlineLarge = baseline.headlineLarge.copy(fontFamily = gothicA1),
-    headlineMedium = baseline.headlineMedium.copy(fontFamily = gothicA1),
+    headlineMedium = baseline.headlineMedium.copy(fontFamily = gothicA1, fontWeight = FontWeight.Bold),
     headlineSmall = baseline.headlineSmall.copy(fontFamily = gothicA1),
 
-    titleLarge = baseline.titleLarge.copy(fontFamily = gothicA1),
-    titleMedium = baseline.titleMedium.copy(fontFamily = gothicA1),
+    titleLarge = baseline.titleLarge.copy(fontFamily = gothicA1, fontWeight = FontWeight.Bold),
+    titleMedium = baseline.titleMedium.copy(fontFamily = gothicA1,fontWeight = FontWeight.SemiBold),
     titleSmall = baseline.titleSmall.copy(fontFamily = gothicA1),
 
     bodyLarge = baseline.bodyLarge.copy(fontFamily = gothicA1),
@@ -40,4 +40,6 @@ val AppTypography = Typography(
     labelLarge = baseline.labelLarge.copy(fontFamily = gothicA1),
     labelMedium = baseline.labelMedium.copy(fontFamily = gothicA1),
     labelSmall = baseline.labelSmall.copy(fontFamily = gothicA1)
+
+
 )

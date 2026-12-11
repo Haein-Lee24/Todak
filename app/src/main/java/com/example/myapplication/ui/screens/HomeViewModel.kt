@@ -206,6 +206,29 @@ class HomeViewModel(
         writeRecord(onSuccess) { repository.deleteCareRecord(record) }
     }
 
+    private val personalMemoId = -2
+
+    val personalMemo = repository.getRecordById(personalMemoId)
+
+    fun todayDate(): String = recordsDateFormat.format(Date())
+
+    fun getDailyCareItems(date: String) = repository.getDailyCareItems(date)
+
+    fun savePersonalMemo(text: String, onSuccess: () -> Unit) {
+        val record = SavedCareRecord(
+            recordId = personalMemoId,
+            careItemId = -2,
+            title = "",
+            category = "personal_memo",
+            recordDate = "",
+            memo = text.trim()
+        )
+
+        writeRecord(onSuccess) {
+            repository.savePersonalMemo(record)
+        }
+    }
+
     private fun writeRecord(
         onSuccess: () -> Unit,
         operation: suspend () -> Unit

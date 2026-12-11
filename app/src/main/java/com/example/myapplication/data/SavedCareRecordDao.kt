@@ -6,9 +6,20 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import androidx.room.OnConflictStrategy
 
 @Dao
 interface SavedCareRecordDao {
+
+    @Query("""
+    SELECT * FROM care_records
+    WHERE recordDate = :date
+      AND category NOT IN ('condition', 'personal_memo')
+    """)
+    fun getDailyCareItems(date: String): Flow<List<SavedCareRecord>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun savePersonalMemo(record: SavedCareRecord)
 
     @Insert
     suspend fun insert(record: SavedCareRecord): Long

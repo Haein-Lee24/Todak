@@ -4,4 +4,19 @@
     <dimen name="profile_gap">12dp</dimen>
     <dimen name="profile_avatar_size">64dp</dimen>
     <dimen name="category_gap">8dp</dimen>
+
+    <dimen name="screen_padding">24dp</dimen>
+    <dimen name="card_padding">18dp</dimen>
+    <dimen name="item_gap">12dp</dimen>
+    <dimen name="section_gap">28dp</dimen>
+    <dimen name="small_gap">6dp</dimen>
+    <dimen name="button_height">54dp</dimen>
+    <dimen name="thumb_height">88dp</dimen>
+    <dimen name="detail_image_height">280dp</dimen>
+
+    <dimen name="home_section_gap">8dp</dimen>
+    <dimen name="home_button_height">48dp</dimen>
+    <dimen name="care_thumb_size">56dp</dimen>
+
+    <dimen name="detail_frequency_max_width">200dp</dimen>
 </resources>

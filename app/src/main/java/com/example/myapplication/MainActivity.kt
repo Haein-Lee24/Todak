@@ -51,21 +51,30 @@ class MainActivity : ComponentActivity() {
                     ) {
                         composable("home") {
                             val latestCondition = homeViewModel.latestCondition.collectAsState().value
+                            val today = homeViewModel.todayDate()
+                            val todayFlow = remember(homeViewModel, today) {
+                                homeViewModel.getDailyCareItems(today)
+                            }
+                            val todayRecords = todayFlow.collectAsState(initial = emptyList()).value
+                            val personalMemo = homeViewModel.personalMemo.collectAsState(initial = null).value
 
                             HomeScreen(
                                 petName = stringResource(R.string.pet_name),
                                 profileInfo = stringResource(R.string.pet_info),
                                 healthMemo = stringResource(R.string.pet_health_memo),
                                 photoUri = stringResource(R.string.default_pet_photo_url),
-                                recentCondition = latestCondition?.memo
+                                recentCondition = latestCondition?.memo?.takeIf { it.isNotBlank() }
                                     ?: stringResource(R.string.no_condition_records),
                                 onStartRecord = {
                                     homeViewModel.beginEdit()
                                     navController.navigate("condition_entry")
                                 },
-                                memo = "",
-                                isMemoConfirmed = false,
-                                onConfirmMemo = {},
+                                memo = personalMemo?.memo.orEmpty(),
+                                onSaveMemo = homeViewModel::savePersonalMemo,
+                                memoSaving = homeViewModel.editBusy,
+                                memoSaveFailed = homeViewModel.editFailed,
+                                completedCareCount = todayRecords.count { it.isCompleted },
+                                totalCareCount = todayRecords.size,
                                 onViewRecords = {
                                     homeViewModel.selectToday()
                                     navController.navigate("care_records")
