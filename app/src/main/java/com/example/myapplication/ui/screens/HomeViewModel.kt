@@ -198,6 +198,28 @@ class HomeViewModel(
         }
     }
 
+    fun addCustomCare(
+        title: String,
+        category: String,
+        memo: String,
+        onSuccess: () -> Unit
+    ) {
+        if (title.isBlank() || category.isBlank()) return
+
+        val record = SavedCareRecord(
+            careItemId = 0,
+            title = title.trim(),
+            category = category,
+            recordDate = todayDate(),
+            isCompleted = false,
+            memo = memo.trim()
+        )
+
+        writeRecord(onSuccess) {
+            repository.saveCareRecord(record)
+        }
+    }
+
     fun saveEditedRecord(record: SavedCareRecord, onSuccess: () -> Unit) {
         writeRecord(onSuccess) { repository.updateCareRecord(record) }
     }

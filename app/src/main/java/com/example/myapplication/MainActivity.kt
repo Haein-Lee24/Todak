@@ -4,44 +4,49 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.example.myapplication.ui.screens.HomeScreen
-import com.example.myapplication.ui.theme.AppTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.material3.Text
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.myapplication.ui.screens.HomeViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.myapplication.ui.screens.CareDetailScreen
-import com.example.myapplication.ui.AppViewModelProvider
-import androidx.compose.runtime.collectAsState
-import com.example.myapplication.ui.screens.CareRecordsScreen
-import androidx.compose.runtime.remember
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.TextButton
-import com.example.myapplication.ui.screens.EditCareRecordScreen
-import androidx.compose.runtime.produceState
 import com.example.myapplication.data.SavedCareRecord
-import androidx.compose.foundation.layout.Column
+import com.example.myapplication.ui.AppViewModelProvider
+import com.example.myapplication.ui.screens.AddCareScreen
+import com.example.myapplication.ui.screens.CareRecordsScreen
 import com.example.myapplication.ui.screens.ConditionScreen
+import com.example.myapplication.ui.screens.EditCareRecordScreen
+import com.example.myapplication.ui.screens.HomeScreen
+import com.example.myapplication.ui.screens.HomeViewModel
+import com.example.myapplication.ui.theme.AppTheme
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             AppTheme(dynamicColor = false) {
                 val homeViewModel: HomeViewModel =
                     viewModel(factory = AppViewModelProvider.Factory)
                 val navController = rememberNavController()
+
+                val openRecord: (Int) -> Unit = { recordId ->
+                    homeViewModel.beginEdit()
+                    navController.navigate("edit_record/$recordId")
+                }
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     NavHost(
@@ -50,48 +55,69 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("home") {
-                            val latestCondition = homeViewModel.latestCondition.collectAsState().value
+                            val latestCondition =
+                                homeViewModel.latestCondition.collectAsState().value
+
                             val today = homeViewModel.todayDate()
                             val todayFlow = remember(homeViewModel, today) {
                                 homeViewModel.getDailyCareItems(today)
                             }
-                            val todayRecords = todayFlow.collectAsState(initial = emptyList()).value
-                            val personalMemo = homeViewModel.personalMemo.collectAsState(initial = null).value
+                            val todayRecords =
+                                todayFlow.collectAsState(initial = emptyList()).value
+
+                            val personalMemo =
+                                homeViewModel.personalMemo.collectAsState(initial = null).value
 
                             HomeScreen(
                                 petName = stringResource(R.string.pet_name),
                                 profileInfo = stringResource(R.string.pet_info),
                                 healthMemo = stringResource(R.string.pet_health_memo),
                                 photoUri = stringResource(R.string.default_pet_photo_url),
-                                recentCondition = latestCondition?.memo?.takeIf { it.isNotBlank() }
-                                    ?: stringResource(R.string.no_condition_records),
+
+                                recentCondition = latestCondition?.memo.orEmpty(),
                                 onStartRecord = {
                                     homeViewModel.beginEdit()
                                     navController.navigate("condition_entry")
                                 },
+
                                 memo = personalMemo?.memo.orEmpty(),
                                 onSaveMemo = homeViewModel::savePersonalMemo,
                                 memoSaving = homeViewModel.editBusy,
                                 memoSaveFailed = homeViewModel.editFailed,
-                                completedCareCount = todayRecords.count { it.isCompleted },
-                                totalCareCount = todayRecords.size,
+
+                                todayRecords = todayRecords,
                                 onViewRecords = {
                                     homeViewModel.selectToday()
                                     navController.navigate("care_records")
                                 },
-                                selectedCategory = homeViewModel.selectedCategory,
-                                onCategorySelect = homeViewModel::selectCategory,
-                                visibleCareItems = homeViewModel.visibleCareItems,
-                                onCareItemClick = { item ->
-                                    homeViewModel.clearSaveResult()
-                                    navController.navigate("care_detail/${item.id}")
+                                onAddCare = {
+                                    homeViewModel.beginEdit()
+                                    navController.navigate("add_care")
                                 },
-                                careLoadState = homeViewModel.careLoadState,
-                                onRetryCareItems = homeViewModel::retryCareItems,
+                                onOpenCare = openRecord
                             )
                         }
 
-                        composable("condition_entry") {
+                        composable("add_care") { entry ->
+                            AddCareScreen(
+                                saving = homeViewModel.editBusy,
+                                failed = homeViewModel.editFailed,
+                                onSave = { title, category, memo ->
+                                    homeViewModel.addCustomCare(
+                                        title = title,
+                                        category = category,
+                                        memo = memo
+                                    ) {
+                                        if (navController.currentBackStackEntry == entry) {
+                                            navController.popBackStack()
+                                        }
+                                    }
+                                },
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable("condition_entry") { entry ->
                             val title = stringResource(R.string.condition_record_title)
 
                             ConditionScreen(
@@ -100,7 +126,9 @@ class MainActivity : ComponentActivity() {
                                 saveFailed = homeViewModel.editFailed,
                                 onSave = { memo ->
                                     homeViewModel.saveCondition(title, memo) {
-                                        navController.popBackStack()
+                                        if (navController.currentBackStackEntry == entry) {
+                                            navController.popBackStack()
+                                        }
                                     }
                                 },
                                 onBack = { navController.popBackStack() }
@@ -108,36 +136,47 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable("care_records") {
-                            val uiState = homeViewModel.recordsUiState.collectAsState()
+                            val uiState =
+                                homeViewModel.recordsUiState.collectAsState().value
 
                             CareRecordsScreen(
-                                uiState = uiState.value,
+                                uiState = uiState,
                                 onPreviousDay = { homeViewModel.moveRecordDate(-1) },
                                 onNextDay = { homeViewModel.moveRecordDate(1) },
                                 onBackClick = { navController.navigateUp() },
-                                onRecordClick = { recordId ->
-                                    homeViewModel.beginEdit()
-                                    navController.navigate("edit_record/$recordId")
-                                }
+                                onRecordClick = openRecord
                             )
                         }
+
                         composable(
                             route = "edit_record/{recordId}",
                             arguments = listOf(
                                 navArgument("recordId") { type = NavType.IntType }
                             )
                         ) { entry ->
-                            val recordId = requireNotNull(entry.arguments).getInt("recordId")
+                            val recordId = requireNotNull(entry.arguments)
+                                .getInt("recordId")
+
                             val recordFlow = remember(recordId, homeViewModel) {
                                 homeViewModel.getRecordById(recordId)
                             }
+
                             val result = produceState<RecordLookup>(
                                 initialValue = RecordLookup.Loading,
                                 key1 = recordFlow
                             ) {
                                 recordFlow.collect { record ->
-                                    value = if (record == null) RecordLookup.Missing
-                                    else RecordLookup.Found(record)
+                                    value = if (record == null) {
+                                        RecordLookup.Missing
+                                    } else {
+                                        RecordLookup.Found(record)
+                                    }
+                                }
+                            }
+
+                            val returnToPrevious: () -> Unit = {
+                                if (navController.currentBackStackEntry == entry) {
+                                    navController.navigateUp()
                                 }
                             }
 
@@ -148,23 +187,18 @@ class MainActivity : ComponentActivity() {
 
                                 RecordLookup.Missing -> {
                                     Column {
-                                        Text(text = stringResource(R.string.record_unavailable))
-                                        TextButton(onClick = { navController.navigateUp() }) {
-                                            Text(text = stringResource(R.string.back_to_records))
+                                        Text(stringResource(R.string.record_unavailable))
+
+                                        TextButton(onClick = returnToPrevious) {
+                                            Text(stringResource(R.string.symbol_back))
                                         }
                                     }
                                 }
 
                                 is RecordLookup.Found -> {
                                     val record = homeViewModel.editDraft
-                                        ?.takeIf { it.recordId == lookup.record.recordId }
+                                        ?.takeIf { it.recordId == recordId }
                                         ?: lookup.record
-
-                                    val returnToList: () -> Unit = {
-                                        if (navController.currentBackStackEntry == entry) {
-                                            navController.navigateUp()
-                                        }
-                                    }
 
                                     EditCareRecordScreen(
                                         record = record,
@@ -177,35 +211,20 @@ class MainActivity : ComponentActivity() {
                                             homeViewModel.changeMemo(record, memo)
                                         },
                                         onSaveClick = {
-                                            homeViewModel.saveEditedRecord(record, returnToList)
+                                            homeViewModel.saveEditedRecord(
+                                                record,
+                                                returnToPrevious
+                                            )
                                         },
                                         onDeleteClick = {
-                                            homeViewModel.deleteEditedRecord(record, returnToList)
+                                            homeViewModel.deleteEditedRecord(
+                                                record,
+                                                returnToPrevious
+                                            )
                                         },
-                                        onBackClick = returnToList
+                                        onBackClick = returnToPrevious
                                     )
                                 }
-                            }
-                        }
-
-                        composable(
-                            route = "care_detail/{id}",
-                            arguments = listOf(
-                                navArgument("id") { type = NavType.IntType }
-                            )
-                        ) { entry ->
-                            val id = requireNotNull(entry.arguments).getInt("id")
-                            val item = homeViewModel.findCareItem(id)
-
-                            if (item != null) {
-                                CareDetailScreen(
-                                    item = item,
-                                    onBackClick = { navController.navigateUp() },
-                                    isSaving = homeViewModel.isSaving,
-                                    isSaved = homeViewModel.savedRecordId != null,
-                                    saveFailed = homeViewModel.saveFailed,
-                                    onAddClick = { homeViewModel.addToTodayChecklist(item) }
-                                )
                             }
                         }
                     }
@@ -220,5 +239,3 @@ private sealed interface RecordLookup {
     object Missing : RecordLookup
     data class Found(val record: SavedCareRecord) : RecordLookup
 }
-
-

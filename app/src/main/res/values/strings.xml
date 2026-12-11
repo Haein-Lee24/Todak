@@ -110,4 +110,10 @@
 
     <string name="record_date_category">%1$s · %2$s</string>
     <string name="edit_completed_label">완료했어요</string>
+
+    <string name="custom_care_add">돌봄 추가</string>
+    <string name="custom_care_add_action">+ 돌봄 추가</string>
+    <string name="custom_care_name">돌봄 이름</string>
+    <string name="custom_care_category">카테고리</string>
+    <string name="custom_care_empty">오늘 등록한 돌봄이 없어요.</string>
 </resources>
