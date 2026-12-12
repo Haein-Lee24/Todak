@@ -96,7 +96,8 @@ class MainActivity : ComponentActivity() {
                                     homeViewModel.beginAddCare()
                                     navController.navigate("add_care")
                                 },
-                                onOpenCare = openRecord
+                                onOpenCare = openRecord,
+                                onToggleCompleted = homeViewModel::toggleCompleted
                             )
                         }
 

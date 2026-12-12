@@ -237,6 +237,13 @@ class HomeViewModel(
             repository.deleteCareRecord(record)
         }
     }
+    fun toggleCompleted(record: SavedCareRecord) {
+        writeRecord(onSuccess = {}) {
+            repository.updateCareRecord(
+                record.copy(isCompleted = !record.isCompleted)
+            )
+        }
+    }
 
     fun savePersonalMemo(text: String, onSuccess: () -> Unit) {
         val record = SavedCareRecord(

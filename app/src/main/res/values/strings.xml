@@ -19,7 +19,7 @@
     <string name="home_title">토닥</string>
     <string name="view_all_records">날짜별 기록</string>
     <string name="preview_recent_condition">12월 2일 · 식욕 보통 · 활력 낮음</string>
-    <string name="preview_family_memo">저녁 산책 부탁해요</string>
+    <string name="preview_family_memo">저녁 산책 부탁</string>
 
     <string name="today_care_title">오늘의 돌봄</string>
     <string name="category_all">전체</string>
@@ -65,7 +65,7 @@
     <string name="pet_registration_title">새 가족 등록</string>
     <string name="pet_registration_name">반려동물 이름 (필수)</string>
     <string name="pet_registration_birth">생년월일 (선택)</string>
-    <string name="pet_registration_birth_hint">예시) 2022-03-15</string>
+    <string name="pet_registration_birth_hint">예시) 2011-10-15</string>
     <string name="pet_registration_memo">건강 메모 (선택)</string>
     <string name="pet_registration_save">등록</string>
     <string name="pet_registration_cancel">취소</string>

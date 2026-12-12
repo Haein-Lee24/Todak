@@ -19,6 +19,7 @@ import coil.compose.AsyncImage
 import com.example.final_2415860.data.SavedCareRecord
 import com.example.final_2415860.ui.theme.AppTheme
 import com.example.final_2415860.R
+import androidx.compose.foundation.clickable
 
 
 @Composable
@@ -32,12 +33,13 @@ fun HomeScreen(
     todayRecords: List<SavedCareRecord>,
     onViewRecords: () -> Unit,
     onAddCare: () -> Unit,
-    onOpenCare: (Int) -> Unit,
     modifier: Modifier = Modifier,
     petName: String = stringResource(R.string.pet_name),
     profileInfo: String = stringResource(R.string.pet_info),
     healthMemo: String = stringResource(R.string.pet_health_memo),
-    photoUri: String? = null
+    photoUri: String? = null,
+    onOpenCare: (Int) -> Unit,
+    onToggleCompleted: (SavedCareRecord) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val gap = dimensionResource(R.dimen.profile_gap)
@@ -127,7 +129,8 @@ fun HomeScreen(
         ) { record ->
             TodayCareCard(
                 record = record,
-                onClick = { onOpenCare(record.recordId) }
+                onClick = { onOpenCare(record.recordId) },
+                onToggleCompleted = { onToggleCompleted(record) }
             )
         }
     }
@@ -385,7 +388,8 @@ private fun PersonalMemoCard(
 @Composable
 private fun TodayCareCard(
     record: SavedCareRecord,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onToggleCompleted: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val categoryLabel = when (record.category) {
@@ -397,7 +401,6 @@ private fun TodayCareCard(
     }
 
     Card(
-        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
@@ -415,11 +418,13 @@ private fun TodayCareCard(
         ) {
             Checkbox(
                 checked = record.isCompleted,
-                onCheckedChange = null
+                onCheckedChange = { onToggleCompleted() }
             )
 
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onClick),
                 verticalArrangement = Arrangement.spacedBy(
                     dimensionResource(R.dimen.category_gap)
                 )
@@ -445,6 +450,7 @@ private fun TodayCareCard(
         }
     }
 }
+/*
 
 @Preview(showBackground = true, locale = "ko")
 @Composable
@@ -473,3 +479,4 @@ private fun HomeScreenPreview() {
         )
     }
 }
+ */
